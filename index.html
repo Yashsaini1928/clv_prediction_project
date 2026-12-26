@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CLV Intelligence Studio | Real-Time Predictor</title>
+  <meta name="description" content="Real-time Customer Lifetime Value (CLV) predictive revenue modeling, cohort ROI simulator, customer directory, and OLS regression diagnostics." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Mobile Top Bar -->
+  <div class="mobile-bar">
+    <strong style="font-size:0.95rem;">💸 CLV Intelligence Studio</strong>
+    <button class="btn btn-sm" id="mobileMenuBtn" type="button">☰ Workspace &amp; Presets</button>
+  </div>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="app-shell">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div>
+        <div class="sidebar-section-title">👤 Account &amp; Workspace</div>
+        <div id="sidebarAccountArea"></div>
+      </div>
+
+      <hr class="sidebar-divider" />
+
+      <div>
+        <div class="sidebar-section-title">⚡ Instant Persona Presets</div>
+        <p class="sidebar-caption">Click any customer archetype to update sliders in real time:</p>
+        <div class="preset-grid">
+          <button class="btn btn-sm" type="button" data-preset="vip">💎 VIP Mobile</button>
+          <button class="btn btn-sm" type="button" data-preset="omni">🚀 Loyal Omni</button>
+          <button class="btn btn-sm" type="button" data-preset="new">🌱 New Visitor</button>
+          <button class="btn btn-sm" type="button" data-preset="base">🔄 Baseline</button>
+        </div>
+      </div>
+
+      <hr class="sidebar-divider" />
+
+      <div>
+        <div class="sidebar-section-title">📊 Financial Assumptions</div>
+        <div class="control-group" style="margin-bottom:0.5rem;">
+          <div class="control-header">
+            <label for="discountRate">Annual Retention (%)</label>
+            <span class="control-val" id="discountRateVal">85%</span>
+          </div>
+          <input type="range" id="discountRate" min="50" max="100" step="5" value="85" />
+        </div>
+        <p class="sidebar-caption" id="modelStatusCaption">
+          Model Status: <strong>OLS Linear Regression</strong> (<code>R² = 98.69%</code>)
+        </p>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="main-content">
+      <!-- TOP HERO BANNER -->
+      <header class="hero-banner">
+        <div>
+          <h1 class="hero-title">💸 Customer Lifetime Value (CLV) Intelligence Studio</h1>
+          <p class="hero-subtitle">
+            Real-time predictive revenue modeling, cohort ROI simulation, and behavioral driver analytics
+          </p>
+        </div>
+        <div class="hero-badge-group">
+          <span class="status-pill">● Real-Time Engine Active</span>
+          <span class="user-pill" id="heroUserPill">👤 Yash Saini</span>
+        </div>
+      </header>
+
+      <!-- MULTI-SECTION TABS -->
+      <nav class="tabs-nav" role="tablist" aria-label="CLV Studio sections">
+        <button class="tab-btn active" role="tab" data-tab="sim" type="button">🎯 Real-Time Simulator</button>
+        <button class="tab-btn" role="tab" data-tab="roi" type="button">📈 Campaign &amp; ROI Lab</button>
+        <button class="tab-btn" role="tab" data-tab="directory" type="button">👥 Customer Directory</button>
+        <button class="tab-btn" role="tab" data-tab="diagnostics" type="button">🔬 Model Diagnostics &amp; EDA</button>
+        <button class="tab-btn" role="tab" data-tab="saved" id="savedTabBtn" type="button">🔖 Saved Scenarios (0)</button>
+      </nav>
+
+      <!-- TAB 1: REAL-TIME SIMULATOR -->
+      <section class="tab-panel active" id="tab-sim">
+        <div class="sim-grid">
+          <!-- Left Column: Controls & AI Insight -->
+          <div>
+            <div class="glass-card">
+              <h2 class="section-heading">🎛️ Customer Engagement Controls</h2>
+              <p class="section-sub">
+                Active Profile: <strong id="activePresetLabel">Custom Live Configuration</strong> — Drag any slider to update predictions immediately.
+              </p>
+
+              <div class="control-group">
+                <div class="control-header">
+                  <label for="sessionLength">⏱️ Average Session Length (Minutes)</label>
+                  <span class="control-val" id="sessionLengthVal">34.0 min</span>
+                </div>
+                <input type="range" id="sessionLength" min="20" max="50" step="0.5" value="34.0" />
+              </div>
+
+              <div class="control-group">
+                <div class="control-header">
+                  <label for="timeOnApp">📱 Time spent on Mobile App (Minutes)</label>
+                  <span class="control-val" id="timeOnAppVal">12.00 min</span>
+                </div>
+                <input type="range" id="timeOnApp" min="5" max="20" step="0.25" value="12.0" />
+              </div>
+
+              <div class="control-group">
+                <div class="control-header">
+                  <label for="timeOnWeb">💻 Time spent on Desktop Website (Minutes)</label>
+                  <span class="control-val" id="timeOnWebVal">36.0 min</span>
+                </div>
+                <input type="range" id="timeOnWeb" min="10" max="50" step="0.5" value="36.0" />
+              </div>
+
+              <div class="control-group">
+                <div class="control-header">
+                  <label for="membershipLength">🏅 Length of Membership (Years)</label>
+                  <span class="control-val" id="membershipLengthVal">3.5 yrs</span>
+                </div>
+                <input type="range" id="membershipLength" min="0" max="10" step="0.1" value="3.5" />
+              </div>
+
+              <div class="bookmark-row">
+                <input type="text" id="scenarioTagInput" placeholder="Name this scenario..." value="Scenario #1" />
+                <button class="btn btn-primary" id="bookmarkScenarioBtn" type="button">📌 Bookmark Scenario</button>
+              </div>
+            </div>
+
+            <div class="insight-card" id="insightCard">
+              <div class="insight-title" id="insightTitle"></div>
+              <div id="insightBody"></div>
+            </div>
+          </div>
+
+          <!-- Right Column: Forecast Hero, KPIs, Contribution Chart -->
+          <div>
+            <div class="forecast-hero">
+              <div class="forecast-top">
+                <div class="forecast-label">⚡ Live Predicted Yearly Spending</div>
+                <span class="tier-badge" id="tierBadge">🥈 Silver Core</span>
+              </div>
+              <div class="forecast-value" id="forecastValue">$500.00 <span>/ year</span></div>
+              <div class="forecast-meta">
+                <span id="forecastDeltaText"></span>
+                <span>•</span>
+                <span id="forecastPercentileText"></span>
+              </div>
+            </div>
+
+            <div class="kpi-grid">
+              <div class="kpi-box">
+                <div class="kpi-title">Monthly Equivalent</div>
+                <div class="kpi-num" id="kpiMonthly">$0.00</div>
+                <div class="kpi-sub">Recurring run-rate</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-title">3-Year Projected LTV</div>
+                <div class="kpi-num" id="kpiThreeYr">$0.00</div>
+                <div class="kpi-sub" id="kpiThreeYrSub">@ 85% annual retention</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-title">App-to-Web Ratio</div>
+                <div class="kpi-num" id="kpiAppWeb">0.00x</div>
+                <div class="kpi-sub" id="kpiAppWebSub">12.0m App vs 36.0m Web</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-title">Engagement Score</div>
+                <div class="kpi-num" id="kpiEngScore">0.0</div>
+                <div class="kpi-sub">Session × Tenure index</div>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <div class="chart-title">🧩 Live Revenue Contribution by Feature (vs. $498.81 Mean)</div>
+              <div id="contribChartContainer"></div>
+            </div>
+
+            <details class="expander">
+              <summary>📋 View Standardized Model Weights Table</summary>
+              <div class="expander-body">
+                <div class="table-wrap" style="max-height:none;">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Feature</th>
+                        <th class="num-col">Scaled Coefficient ($ / SD)</th>
+                        <th class="num-col">Unscaled Impact ($ / unit)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>Length of Membership</td><td class="num-col">+55.13</td><td class="num-col">+$60.52 / yr</td></tr>
+                      <tr><td>Time on App</td><td class="num-col">+37.34</td><td class="num-col">+$38.99 / min</td></tr>
+                      <tr><td>Avg. Session Length</td><td class="num-col">+25.30</td><td class="num-col">+$26.32 / min</td></tr>
+                      <tr><td>Time on Website</td><td class="num-col">-0.44</td><td class="num-col">-$0.42 / min</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: CAMPAIGN & ROI LAB -->
+      <section class="tab-panel" id="tab-roi">
+        <div class="glass-card">
+          <h2 class="section-heading">📈 Cohort Marketing Campaign &amp; ROI Simulator</h2>
+          <p class="section-sub">
+            Simulate the financial return of product or marketing interventions (such as mobile app onboarding nudges or annual loyalty programs) across a target customer cohort.
+          </p>
+
+          <div class="grid-3">
+            <div>
+              <div class="control-group">
+                <div class="control-header">
+                  <label for="cohortSize">Target Customer Cohort Size</label>
+                </div>
+                <input type="number" id="cohortSize" min="50" max="100000" step="50" value="1000" />
+              </div>
+              <div class="control-group">
+                <div class="control-header">
+                  <label for="campaignCost">Campaign Spend per Customer ($)</label>
+                  <span class="control-val" id="campaignCostVal">$25.00</span>
+                </div>
+                <input type="range" id="campaignCost" min="0" max="150" step="2.5" value="25" />
+              </div>
+            </div>
+
+            <div>
+              <div class="control-group">
+                <div class="control-header">
+                  <label for="liftApp">Projected Lift in Mobile App (+Min)</label>
+                  <span class="control-val" id="liftAppVal">+2.00 m</span>
+                </div>
+                <input type="range" id="liftApp" min="0" max="8" step="0.25" value="2.0" />
+              </div>
+              <div class="control-group">
+                <div class="control-header">
+                  <label for="liftSession">Projected Lift in Session Length (+Min)</label>
+                  <span class="control-val" id="liftSessionVal">+1.5 m</span>
+                </div>
+                <input type="range" id="liftSession" min="0" max="10" step="0.5" value="1.5" />
+              </div>
+            </div>
+
+            <div>
+              <div class="control-group">
+                <div class="control-header">
+                  <label for="liftMembership">Projected Lift in Membership (+Yrs)</label>
+                  <span class="control-val" id="liftMembershipVal">+0.5 y</span>
+                </div>
+                <input type="range" id="liftMembership" min="0" max="5" step="0.1" value="0.5" />
+              </div>
+              <div class="control-group">
+                <div class="control-header">
+                  <label for="webShift">Desktop Web Adjustment (Min)</label>
+                  <span class="control-val" id="webShiftVal">-2.0 m</span>
+                </div>
+                <input type="range" id="webShift" min="-10" max="10" step="0.5" value="-2.0" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-4" style="margin-bottom:1.1rem;">
+          <div class="kpi-box">
+            <div class="kpi-title">New CLV per Customer</div>
+            <div class="kpi-num" id="roiNewClv">$0.00</div>
+            <div class="kpi-sub pos" id="roiPerUserLift">+$0.00 / user</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-title">Gross Cohort Revenue Lift</div>
+            <div class="kpi-num" id="roiGrossLift">$0</div>
+            <div class="kpi-sub" id="roiBaseRev">From $0 base</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-title">Net Profit After Campaign</div>
+            <div class="kpi-num" id="roiNetProfit">$0</div>
+            <div class="kpi-sub" id="roiTotalCost">Cost: $0</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-title">Simulated Campaign ROI</div>
+            <div class="kpi-num" id="roiPct">0.0%</div>
+            <div class="kpi-sub" id="roiStatus">Positive Return</div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-title">📈 CLV Sensitivity Across Mobile App Engagement &amp; Tenure</div>
+          <div id="sensitivityChartContainer"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: CUSTOMER DIRECTORY -->
+      <section class="tab-panel" id="tab-directory">
+        <div class="glass-card">
+          <h2 class="section-heading">👥 Customer Directory &amp; Profile Loader</h2>
+          <div class="grid-3" style="margin-bottom:0.9rem;">
+            <div class="control-group" style="margin-bottom:0;">
+              <div class="control-header"><label for="dirSearch">🔍 Search by Email or Address</label></div>
+              <input type="text" id="dirSearch" placeholder="e.g., customer101@gmail.com or CA" />
+            </div>
+            <div class="control-group" style="margin-bottom:0;">
+              <div class="control-header">
+                <label for="dirMinSpend">Minimum Yearly Spend ($)</label>
+                <span class="control-val" id="dirMinSpendVal">$195</span>
+              </div>
+              <input type="range" id="dirMinSpend" min="195" max="880" step="5" value="195" />
+            </div>
+            <div class="control-group" style="margin-bottom:0;">
+              <div class="control-header"><label for="dirSort">Sort Customers By</label></div>
+              <select id="dirSort">
+                <option value="Yearly Amount Spent">Yearly Amount Spent</option>
+                <option value="Length of Membership">Length of Membership</option>
+                <option value="Time on App">Time on App</option>
+                <option value="Avg. Session Length">Avg. Session Length</option>
+              </select>
+            </div>
+          </div>
+
+          <p class="sidebar-caption" id="dirCountCaption" style="margin-bottom:0.65rem;"></p>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Email</th>
+                  <th>Address</th>
+                  <th class="num-col">Session (m)</th>
+                  <th class="num-col">App (m)</th>
+                  <th class="num-col">Web (m)</th>
+                  <th class="num-col">Tenure (y)</th>
+                  <th class="num-col">Yearly Spend</th>
+                  <th class="num-col">Engagement</th>
+                </tr>
+              </thead>
+              <tbody id="dirTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <h3 class="section-heading">🎯 Load a Specific Customer into the Real-Time Simulator</h3>
+          <div class="control-group">
+            <div class="control-header"><label for="dirSelectCustomer">Select Customer Email to Inspect &amp; Load</label></div>
+            <select id="dirSelectCustomer"></select>
+          </div>
+          <div class="grid-4" style="align-items:center;">
+            <div class="kpi-box">
+              <div class="kpi-title">Actual Yearly Spend</div>
+              <div class="kpi-num" id="inspActual">$0.00</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-title">Model Predicted CLV</div>
+              <div class="kpi-num" id="inspPred">$0.00</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-title">Residual Error</div>
+              <div class="kpi-num" id="inspErr">$0.00</div>
+            </div>
+            <div>
+              <button class="btn btn-primary btn-full" id="loadCustomerBtn" type="button" style="padding:0.95rem 1rem;">
+                🚀 Load into Simulator Sliders
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: MODEL DIAGNOSTICS & EDA -->
+      <section class="tab-panel" id="tab-diagnostics">
+        <h2 class="section-heading" style="margin-bottom:0.85rem;">🔬 OLS Regression Diagnostics &amp; Holdout Test Evaluation</h2>
+        <div class="grid-4" style="margin-bottom:1.15rem;">
+          <div class="kpi-box">
+            <div class="kpi-title">R² Variance Explained</div>
+            <div class="kpi-num" id="diagR2">98.69%</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-title">Mean Absolute Error (MAE)</div>
+            <div class="kpi-num" id="diagMae">$7.22</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-title">Root Mean Squared Error</div>
+            <div class="kpi-num" id="diagRmse">$9.05</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-title">Cleaned Training Cohort</div>
+            <div class="kpi-num" id="diagClean">489 records</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="chart-card">
+            <div class="chart-title">🎯 Holdout Test Set: Actual vs. Predicted CLV</div>
+            <div id="actualVsPredContainer"></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">📊 Residual Error Distribution (Actual − Predicted)</div>
+            <div id="residualHistContainer"></div>
+          </div>
+        </div>
+
+        <details class="expander" open>
+          <summary>🖼️ View Exported EDA Pipeline Charts</summary>
+          <div class="expander-body">
+            <div class="eda-img-grid">
+              <figure class="eda-figure">
+                <img src="eda_target_distribution.png" alt="Target Spend Distribution Before and After IQR Filtering" loading="lazy" />
+                <figcaption>Target Spend Distribution (Before &amp; After IQR Filtering)</figcaption>
+              </figure>
+              <figure class="eda-figure">
+                <img src="eda_correlation_heatmap.png" alt="Feature Correlation Matrix Heatmap" loading="lazy" />
+                <figcaption>Feature Correlation Matrix Heatmap</figcaption>
+              </figure>
+              <figure class="eda-figure">
+                <img src="eda_pairplot.png" alt="Feature Pairplot" loading="lazy" />
+                <figcaption>Multivariate Feature Pairplot</figcaption>
+              </figure>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- TAB 5: SAVED SCENARIOS -->
+      <section class="tab-panel" id="tab-saved">
+        <div class="glass-card">
+          <h2 class="section-heading">🔖 Saved Simulation Scenarios &amp; Analyst Workspace</h2>
+          <p class="section-sub" id="savedAnalystMeta"></p>
+          <div id="savedScenariosContent"></div>
+        </div>
+      </section>
+
+      <footer class="footer-note">
+        <span>CLV Intelligence Studio • Static Web App (Netlify &amp; Cloudflare Pages Ready)</span>
+        <span>Client-side OLS Inference • Zero Backend Required</span>
+      </footer>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

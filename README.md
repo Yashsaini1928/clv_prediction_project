@@ -1,36 +1,52 @@
-# Customer Lifetime Value (CLV) Prediction & Deployment Workflow
+# Customer Lifetime Value (CLV) Intelligence Studio — Netlify & Cloudflare Pages Edition
 
-End-to-end Data Science & Machine Learning regression pipeline and Streamlit web application predicting **Yearly Amount Spent (CLV)** from customer engagement metrics.
+End-to-end Data Science & Machine Learning regression pipeline and **zero-backend static web application** predicting **Yearly Amount Spent (CLV)** from customer engagement metrics.
+
+Converted from Streamlit (`app.py`) to a fast, responsive HTML/CSS/JS static app so it deploys directly on **Netlify** or **Cloudflare Pages** with zero server cold starts and persistent browser storage (`localStorage`).
 
 ## Project Structure
-- `ecommerce_customers.csv` — 500-customer dataset with session length, mobile app time, desktop website time, membership duration, and yearly spending.
-- `train_pipeline.py` — Complete Python workflow executing Steps 1–8 (Dataset Inspection, EDA plots, Median Imputation & IQR Outlier Removal, Feature Engineering, StandardScaler & 80/20 Train-Test Split, OLS Linear Regression, Evaluation Metrics, and `joblib` Artifact Export).
-- `app.py` — Interactive Streamlit web application (Step 9) for real-time CLV simulation.
-- `model_artifacts.json` — Pre-computed scaler parameters, model weights, and evaluation metrics.
-- `eda_target_distribution.png` & `eda_correlation_heatmap.png` — Generated EDA charts.
-- `requirements.txt` — Python package dependencies for local execution and Streamlit Community Cloud deployment.
+- `index.html`, `styles.css`, `app.js` — Interactive static web app (Real-Time Simulator, Campaign & ROI Lab, Customer Directory, Model Diagnostics & EDA, Saved Scenarios with CSV export).
+- `data.js` — Bundled model weights (`model_artifacts.json`) and cleaned customer dataset (`ecommerce_customers.csv`) for instant client-side OLS inference.
+- `netlify.toml`, `_redirects`, `_headers` — Pre-configured routing and security headers for both Netlify and Cloudflare Pages.
+- `train_pipeline.py` & `build_web_data.py` — Python ML training pipeline and static web data exporter.
+- `eda_target_distribution.png`, `eda_correlation_heatmap.png`, `eda_pairplot.png` — Exported EDA visuals displayed in the Diagnostics tab.
 
-## Model Results Summary (Steps 6 & 7)
-- **Cleaned Dataset**: 489 records (3 missing `Time on App` values imputed with median `12.06` min; 11 extreme target outliers outside `[$309.26, $689.91]` filtered via 1.5×IQR).
-- **Intercept (Mean Baseline Spend)**: `$498.81`
-- **Standardized Coefficients (`StandardScaler`)**:
-  - `Length of Membership`: **+$55.13** per standard deviation (+$61.20 per year)
-  - `Time on App`: **+$37.34** per standard deviation (+$38.33 per minute)
-  - `Avg. Session Length`: **+$25.30** per standard deviation (+$25.56 per minute)
-  - `Time on Website`: **-$0.44** per standard deviation (-$0.43 per minute)
-- **Holdout Test Performance (20% Split)**:
-  - **MAE**: `$7.22`
-  - **RMSE**: `$9.05`
-  - **R² Score**: `0.9869` (98.69% of variance explained)
+## Deploy to Netlify (2 Options)
 
-## Quickstart (Step 10: Run & Deploy)
+### Option A: Drag-and-Drop (Fastest)
+1. Go to [app.netlify.com/drop](https://app.netlify.com/drop).
+2. Drag and drop this entire project folder onto the page — your site goes live in seconds.
+
+### Option B: GitHub Auto-Deploy
+1. Push these files to your GitHub repository (`Yashsaini1928/clv_prediction_project`).
+2. In Netlify, click **Add new site → Import an existing project → GitHub** and select your repo.
+3. `netlify.toml` auto-configures the build (`Build command`: empty, `Publish directory`: `.`). Click **Deploy site**.
+
+## Deploy to Cloudflare Pages (2 Options)
+
+### Option A: GitHub Auto-Deploy (Recommended)
+1. Push these files to your GitHub repository.
+2. In the Cloudflare Dashboard, open **Workers & Pages → Create → Pages → Connect to Git**.
+3. Select your repository and use:
+   - **Framework preset**: `None`
+   - **Build command**: *(leave blank)*
+   - **Build output directory**: `.`
+4. Click **Save and Deploy**.
+
+### Option B: Direct Upload or Wrangler CLI
+- In Cloudflare Dashboard, choose **Workers & Pages → Create → Pages → Direct Upload** and upload this folder, **or** run:
 ```bash
-# 1. Install dependencies
+npx wrangler pages deploy . --project-name clv-intelligence-studio
+```
+
+## Model Results Summary
+- **Cleaned Dataset**: 489 records (3 missing `Time on App` values imputed with median; 11 outliers filtered via 1.5×IQR).
+- **Intercept (Mean Baseline Spend)**: `$498.81`
+- **Holdout Test Performance (20% Split)**: `R² = 0.9869` | `MAE = $7.22` | `RMSE = $9.05`
+
+## Retraining the Model (Optional)
+```bash
 pip install -r requirements.txt
-
-# 2. Run training pipeline to generate linear_clv_model.pkl and clv_scaler.pkl
 python train_pipeline.py
-
-# 3. Launch the Streamlit interactive web app
-streamlit run app.py
+python build_web_data.py
 ```
